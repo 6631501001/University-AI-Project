@@ -494,7 +494,24 @@ def chat(request: ChatRequest):
 
     if learning_memory_used and learning_memory_row and learning_memory_row.get("id"):
         mark_ai_learning_memory_used(learning_memory_row.get("id"))
-
+        # ดักคอ AI หลอน: ถ้าไม่มี tool_name ให้บังคับยัดเครื่องมือตาม Role ไปเลย
+    if not plan.get("tool_name"):
+        if request.user_role == "student":
+            plan["tool_name"] = "mongodb_student_tool"
+        else:
+            plan["tool_name"] = "none"
+        # --- 👇 เพิ่ม 3 บรรทัดนี้ เพื่อบังคับยัดสิทธิ์ (Role & ID) ให้ถูกต้องเสมอ 👇 ---
+    plan["user_role"] = request.user_role
+    plan["requester_student_id"] = request.requester_student_id
+    plan["requester_advisor_id"] = request.requester_advisor_id
+    # --- 👇 เพิ่มส่วนนี้เข้าไป เพื่อดัดนิสัย AI ที่ลืมใส่รหัสนักศึกษา 👇 ---
+    if request.user_role == "student":
+        if "arguments" not in plan or not isinstance(plan["arguments"], dict):
+            plan["arguments"] = {}
+        # บังคับยัดว่า "ต้องดึงข้อมูลของ S001 เท่านั้น" ยื่นให้ PDPA ตรวจ
+        plan["arguments"]["student_id"] = request.requester_student_id
+    # ----------------------------------------------------------------
+    
     if plan.get("tool_name") == "none":
         mcp_result = {"success": True, "data": None, "note": "No MCP tool was needed; answer with normal AI chat mode."}
     else:

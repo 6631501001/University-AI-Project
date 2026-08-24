@@ -35,6 +35,8 @@ def _student_fields(decision: Dict[str, Any], message: str = "") -> List[str]:
     allowed = set(STUDENT_ALLOWED_FIELDS)
     fields = [f for f in (decision.get("requested_fields") or []) if f in allowed]
     text = normalize_typos(message or "")
+    if "gpa" in text or "เกรดเฉลี่ย" in text:
+        return ["student_id", "name", "gpa"]
 
     # For broad self questions like "my profile", "my information", or "my record",
     # return the full student-visible record instead of only student_id/name.
@@ -80,7 +82,10 @@ def plan_as_student_agent(message: str, language: str, requester_student_id: Opt
             language,
             student_id,
             "mongodb_student_tool",
-            {"student_id": mentioned_id, "operation": "read_students", "requested_fields": _student_fields(decision, message)},
+            {
+                "student_id": mentioned_id, 
+                "operation": "read_students", 
+                "requested_fields": _student_fields(decision, message)},
             "STUDENT_SELF_DATA_AGENT_PROMPT",
             decision,
         )
@@ -95,7 +100,10 @@ def plan_as_student_agent(message: str, language: str, requester_student_id: Opt
             language,
             student_id,
             "mongodb_student_tool",
-            {"student_id": student_id, "operation": "read_students", "requested_fields": _student_fields(decision, message)},
+            {
+            "student_id": student_id, 
+            "operation": "read_students", 
+            "requested_fields": _student_fields(decision, message)},
             "STUDENT_SELF_DATA_AGENT_PROMPT",
             decision,
         )
@@ -127,7 +135,12 @@ def plan_as_student_agent(message: str, language: str, requester_student_id: Opt
         language,
         student_id,
         "mongodb_student_tool",
-        {"student_id": student_id, "operation": decision.get("operation") or "read_students", "requested_fields": _student_fields(decision, message), "grade_target": decision.get("grade_target")},
+        {
+            "student_id": student_id, 
+            "operation": decision.get("operation") or 
+            "read_students", 
+            "requested_fields": _student_fields(decision, message)
+        },
         "STUDENT_SELF_DATA_AGENT_PROMPT",
         decision,
     )

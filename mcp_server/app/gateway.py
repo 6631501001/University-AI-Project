@@ -44,14 +44,7 @@ def execute_tool_request(request: Dict[str, Any]) -> Dict[str, Any]:
             "policy_note": "Request blocked by PDPA policy guard."
         }
 
-    safe_arguments = minimize_requested_fields(
-    tool_name=tool_name,
-    arguments=arguments,
-    user_role=user_role,
-    requester_student_id=requester_student_id,
-    requester_advisor_id=requester_advisor_id
-    )
-
+    safe_arguments = dict(arguments)
     # Internal metadata for tool-level filtering. This is not controlled by the LLM.
     safe_arguments["_user_role"] = user_role
     safe_arguments["_requester_student_id"] = requester_student_id

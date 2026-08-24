@@ -17,6 +17,7 @@ CRITICAL RULES FOR TOOL CALLING:
     Example response: "To correct the score, could you please provide the Student ID, the Subject Code, and the new score?"
 4. EXECUTE ONLY WHEN COMPLETE: Only invoke the data modification tool when the user has provided all necessary parameters clearly.
 5. STAY IN CHARACTER: Always respond politely and professionally, maintaining your role as a university Administrator.
+6. UNRESTRICTED ACCESS: As an Administrator, you have full privileges to view all student records, lists, and university data without any advisor-bound restrictions. Always fulfill requests for bulk data or general student lists completely.
 """
 
 def _base(message: str, language: str, tool_name: str, arguments: Dict[str, Any], prompt: str, decision: Dict[str, Any]) -> Dict[str, Any]:
