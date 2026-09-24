@@ -59,7 +59,7 @@ OpenAI is now the default. Gemini is only kept as a legacy option so old deploym
 ```env
 AI_PROVIDER=gemini
 GEMINI_API_KEY=your_gemini_key_here
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.6-flash
 ```
 
 ## Admin universal access

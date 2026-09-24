@@ -21,8 +21,8 @@ except Exception:  # Keep app booting even before requirements are installed.
     types = None  # type: ignore
 
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
-DEFAULT_GEMINI_FALLBACK_MODEL = "gemini-2.5-flash-lite"
+DEFAULT_GEMINI_MODEL = "gemini-3.6-flash"
+DEFAULT_GEMINI_FALLBACK_MODEL = "gemini-3.6-flash-lite"
 DEFAULT_OPENAI_MODEL = "gpt-4.1-mini"
 
 
@@ -50,7 +50,7 @@ def _env_timeout(timeout_env: str, default_timeout: int) -> int:
 
 
 def _get_gemini_key() -> Optional[str]:
-    return os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    return os.getenv("GEMINI_API_KEY")
 
 
 def _get_gemini_models() -> list[str]:
@@ -143,9 +143,6 @@ def _call_gemini_sdk(
 ) -> str:
     if genai is None:
         raise RuntimeError("google-genai package is not installed. Rebuild Docker after requirements.txt update.")
-
-    # Make both env names available because the SDK can read GOOGLE_API_KEY by default.
-    os.environ.setdefault("GOOGLE_API_KEY", api_key)
 
     http_options = None
     if types is not None:
@@ -391,7 +388,7 @@ def ai_generate_text(
 ) -> Optional[str]:
     """Generate text using the configured provider.
 
-    AI_PROVIDER=gemini is the default and uses GEMINI_API_KEY / GOOGLE_API_KEY.
+    AI_PROVIDER=gemini is the default and uses GEMINI_API_KEY.
     AI_PROVIDER=openai is still supported as an optional paid provider.
     """
     provider = (os.getenv("AI_PROVIDER") or "gemini").strip().lower()

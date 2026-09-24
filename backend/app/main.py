@@ -143,8 +143,8 @@ def generate_document_pdf_view(document_id: int, user_role: str = "admin"):
 @app.get("/ai/status")
 def ai_status():
     provider = (os.getenv("AI_PROVIDER") or "gemini").lower()
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash") if provider == "gemini" else os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
-    has_key = bool(os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")) if provider == "gemini" else bool(os.getenv("OPENAI_API_KEY"))
+    model = os.getenv("GEMINI_MODEL", "gemini-3.6-flash") if provider == "gemini" else os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+    has_key = bool(os.getenv("GEMINI_API_KEY")) if provider == "gemini" else bool(os.getenv("OPENAI_API_KEY"))
     if not has_key:
         return {
             "provider": provider,

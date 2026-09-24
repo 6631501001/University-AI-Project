@@ -7,7 +7,7 @@ This package switches the AI provider back to Gemini as the default.
 ```env
 AI_PROVIDER=gemini
 GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.6-flash
 GEMINI_TIMEOUT=120
 GEMINI_INTENT_TIMEOUT=60
 GEMINI_DOCUMENT_TIMEOUT=240
@@ -39,7 +39,7 @@ Expected result:
 {
   "provider": "gemini",
   "connected": true,
-  "model": "gemini-2.5-flash",
+  "model": "gemini-3.6-flash",
   "reply": "ok"
 }
 ```

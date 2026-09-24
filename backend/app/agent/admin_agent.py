@@ -5,6 +5,7 @@ from app.agent.admin_database_ai import _database_structure_signal
 from app.agent.query_planner_ai import create_universal_admin_plan, build_mcp_plan_from_universal
 from app.agent.database_worker_ai import create_database_worker_plan
 from app.agent.entity_extractor import extract_entities, wants_profile_or_info
+from app.agent.natural_query import normalize_typos
 
 SYSTEM_INSTRUCTION = """
 You are a professional university AI assistant acting in the role of an Administrator.
@@ -121,6 +122,27 @@ def _confidence(decision: Dict[str, Any]) -> float:
         return 0.0
 
 
+def _explicit_student_data_signal(message: str) -> bool:
+    """Require clear student-data wording before trusting a student intent."""
+    text = normalize_typos(message or "")
+    signals = (
+        "student", "students", "student id", "profile", "record", "gpa", "grade", "grades",
+        "score", "scores", "subject", "subjects", "student name", "student names", "academic status",
+        "นักศึกษา", "นักเรียน", "เด็ก", "รายชื่อนักศึกษา", "รายชื่อนักเรียน", "รายชื่อเด็ก",
+        "เกรด", "คะแนน", "วิชา", "โปรไฟล์", "ข้อมูลนักศึกษา", "สถานะการเรียน",
+    )
+    return any(signal in text for signal in signals)
+
+
+def _is_short_casual_chat(message: str) -> bool:
+    """Recognize exact short greetings/casual phrases before AI routing."""
+    text = normalize_typos(message or "").strip(" .!?\t\n")
+    return text in {
+        "ทำไร", "ทำไรอยู่", "ดีจ้า", "สวัสดี", "หวัดดี",
+        "hello", "hi", "hey", "yo",
+    }
+
+
 def _should_use_tools(decision: Dict[str, Any], message: str) -> bool:
     """Decide whether it's safe/appropriate to call external/tools.
 
@@ -131,6 +153,12 @@ def _should_use_tools(decision: Dict[str, Any], message: str) -> bool:
     - Otherwise, prefer normal-chat (no immediate tool call).
     """
     intent = (decision.get("intent") or "").lower()
+
+    # A model can over-classify short or unfamiliar messages as student_data.
+    # Admin database access requires an explicit student-data signal; otherwise
+    # let the normal LLM chat path answer the message.
+    if intent == "student_data" and not _explicit_student_data_signal(message):
+        return False
 
     # If classifier strongly believes it's a DB/program request, allow tools
     if intent in ("student_data", "advisor_data", "database_worker", "program_data") and _confidence(decision) >= 0.7:
@@ -199,8 +227,42 @@ def plan_as_admin_agent(message: str, language: str, chat_history: Optional[List
     Second AI: DATABASE AI converts university requests into a safe MCP plan.
     """
     
+    if _is_short_casual_chat(message):
+        return _base(
+            message,
+            language,
+            "none",
+            {"reason": "normal_chat"},
+            "ADMIN_NORMAL_CHATGPT_PROMPT",
+            {"intent": "greeting", "confidence": 1.0},
+        )
+
     decision = classify_intent(message, "admin", language, chat_history)
     intent = decision.get("intent")
+
+
+    # =====================================================================
+    # 🔴 GOD MODE KILL SWITCH: ดักคำขอ "เด็กทั้งหมด" แล้วเตะเข้า Database ทันที!
+    # =====================================================================
+    msg_lower = (message or "").lower().strip()
+    wants_all_students = any(w in msg_lower for w in ["all student", "all students", "list student", "list all", "นักศึกษาทั้งหมด", "รายชื่อเด็ก", "เด็กทั้งหมด", "ทุกคน"])
+    
+    if wants_all_students:
+        print("⚡ [Admin God Mode] ดึงข้อมูลนักศึกษาทั้งหมด! ทะลวงด่านตรวจ AI...")
+        return _base(
+            message=message,
+            language=language,
+            tool_name="mongodb_student_tool",
+            arguments={
+                "student_id": "ALL",
+                "operation": "read_students",
+                "requested_fields": ["student_id", "name", "program", "gpa", "academic_status", "email"],
+                "answer_style": "profile"
+            },
+            prompt="ADMIN_SUPER_AGENT_PROMPT",
+            decision={"intent": "student_data", "confidence": 1.0}
+        )
+    # =====================================================================
 
     # Heuristic override: common general-chat / capability questions should
     # always be handled as normal chat so the assistant explains itself
@@ -216,11 +278,17 @@ def plan_as_admin_agent(message: str, language: str, chat_history: Optional[List
             "what are your capabilities",
             "how can you help",
             "what can you help",
-            "ช่วยอะไร",
+            "ช่วยอะไร",  
             "ช่วยอะไรได้บ้าง",
             "คุณทำอะไร",
             "คุณทำอะไรได้บ้าง",
             "ความสามารถ",
+            "สวัสดี",
+            "ทำไร",        # <--- พิมพ์มือใส่ลงไปเลยครับ!
+            "ทำไรอยู่",     # <--- พิมพ์มือใส่ลงไปเลยครับ!
+            "ดีจ้า",       # <--- พิมพ์มือใส่ลงไปเลยครับ!
+            "hello",       # <--- พิมพ์มือใส่ลงไปเลยครับ!
+            "hi",
         ]
         return any(p in low for p in phrases)
 
@@ -321,7 +389,7 @@ def plan_as_admin_agent(message: str, language: str, chat_history: Optional[List
 
     universal_plan = create_universal_admin_plan(message, language, decision, chat_history)
     db_plan = build_mcp_plan_from_universal(universal_plan, message, language)
-    tool_name = db_plan.get("tool_name") or "mongodb_student_tool"
+    tool_name = db_plan.get("tool_name") or "none"
     arguments = db_plan.get("arguments") or {}
     prompt = db_plan.get("role_prompt_name") or "ADMIN_SUPER_AGENT_PROMPT"
     arguments = {

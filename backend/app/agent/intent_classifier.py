@@ -23,7 +23,7 @@ Roles:
 - student: may access only their own student data. Students may also search advisor-uploaded PDF/Excel files only for subjects they are enrolled in with that advisor.
 
 Choose exactly ONE intent:
-- greeting: only greeting or small talk with no data request.
+- greeting: only greeting, small talk, or casual short messages with no explicit data request. You MUST strictly classify short Thai phrases, slang, or casual questions (e.g., "ทำไร", "ทำไรอยู่", "สวัสดี", "ดีจ้า", "สบายดีไหม", "ทักทาย", "hello", "hi") as greeting. DO NOT classify them as student_data or any database intent.
 - student_data: student name, GPA, grade, subject, score, what a student learns, all students, count students, grade summaries, class/course data, contact/profile/student status.
 - advisor_data: advisor profile or advisor information.
 - document_qa: uploaded PDF files, Excel files, spreadsheets, CSV files, documents, announcements, policies, rules, requirements, forms, manuals, files, lesson materials, subject materials, summaries, document names, content from a stored PDF/Excel/table, or questions that refer to advisor/admin uploaded PDF/Excel knowledge. Also choose this for academic content questions that may refer to a PDF title/content even with typos, such as "what is writing re prot" => Writing a report. For student/advisor roles, this means advisor_subject_documents, not admin_documents.

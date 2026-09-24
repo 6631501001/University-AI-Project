@@ -151,6 +151,8 @@ def looks_like_document_request(text: str, history: str = "") -> bool:
 
 def document_list_request(text: str) -> bool:
     nt = normalize_typos(text)
+    if not has_any(nt, DOCUMENT_WORDS):
+        return False
     list_words = {
         "list", "name", "names", "already", "available", "beside", "besides", "upload", "uploads", "uploaded", "stored",
         "all pdf", "all excel", "all files", "subject upload", "subject uploads", "what pdf", "which pdf", "what excel", "which excel", "documents yet", "pdfs yet", "excel yet",

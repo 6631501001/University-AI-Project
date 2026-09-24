@@ -21,8 +21,8 @@ def route_to_role_agent(
     # ---------------------------------------------------------
     # ด่านคัดกรอง (Guardrails) - AI คิดและจำแนกเป็นภาษาอังกฤษ
     # ---------------------------------------------------------
-    # intent = classify_intent(message) 
-    intent = "UPDATE_GRADE" # สมมติว่า AI จับได้ว่าผู้ใช้พิมพ์มาว่า "ช่วยแก้คะแนนให้หน่อย"
+    intent_decision = classify_intent(message, role, language, chat_history)
+    intent = (intent_decision.get("intent") or "").upper()
 
     # กฎข้อที่ 1: นักศึกษาห้ามแก้เกรดเด็ดขาด
     if role == "student" and intent == "UPDATE_GRADE":

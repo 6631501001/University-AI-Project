@@ -5,8 +5,8 @@ This version updates the university chatbot backend to the current Google GenAI 
 ## Main changes
 
 - Added `google-genai` to `backend/requirements.txt`.
-- Updated Gemini default model from `gemini-2.0-flash` to `gemini-2.5-flash`.
-- Added fallback model `gemini-2.5-flash-lite`.
+- Updated Gemini default model from `gemini-2.0-flash` to `gemini-3.6-flash`.
+- Added fallback model `gemini-3.6-flash-lite`.
 - Rebuilt `backend/app/agent/ai_client.py` to use the current SDK pattern:
   - `from google import genai`
   - `client = genai.Client(api_key=...)`
@@ -19,8 +19,8 @@ This version updates the university chatbot backend to the current Google GenAI 
 ```env
 AI_PROVIDER=gemini
 GEMINI_API_KEY=your_real_google_ai_studio_key_here
-GEMINI_MODEL=gemini-2.5-flash
-GEMINI_FALLBACK_MODEL=gemini-2.5-flash-lite
+GEMINI_MODEL=gemini-3.6-flash
+GEMINI_FALLBACK_MODEL=gemini-3.6-flash-lite
 GEMINI_TIMEOUT=120
 GEMINI_INTENT_TIMEOUT=60
 GEMINI_DOCUMENT_TIMEOUT=240
